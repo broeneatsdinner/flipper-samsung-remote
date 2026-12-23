@@ -133,4 +133,4 @@ Apps
 
 ## Status
 
-v1.0.2 has been built with `ufbt`, launched on a physical Flipper Zero, and tested successfully against the target Samsung TV. The `TV Home`, `TV Settings`, and `TV Source` entries were added later and have been built but not yet tested on the TV.
+v1.0.2 has been built with `ufbt`, launched on a physical Flipper Zero, and tested successfully against the target Samsung TV. The `TV Home`, `TV Settings`, and `TV Source` entries were added later and have also been tested successfully on the same TV.
