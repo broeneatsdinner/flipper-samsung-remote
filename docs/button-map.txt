@@ -1,5 +1,8 @@
 REMOTE: /ext/infrared/Samsung.ir
 HOME: normal Flipper orientation
+TV_HOME: Smarthub, then SIMULATE_REMOTE
+TV_SETTINGS: Menu, then SIMULATE_REMOTE
+TV_SOURCE: Source, then SIMULATE_REMOTE
 SIMULATE_REMOTE: rotated physical mode; hold Flipper sideways with IR facing TV
 UP: Up
 DOWN: Down

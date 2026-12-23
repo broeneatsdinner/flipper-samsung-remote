@@ -21,6 +21,10 @@ typedef enum {
 typedef enum {
     SamsungRemoteHomePower,
     SamsungRemoteHomeSimulate,
+    SamsungRemoteHomeTvHome,
+    SamsungRemoteHomeTvSettings,
+    SamsungRemoteHomeTvSource,
+    SamsungRemoteHomeItemCount,
 } SamsungRemoteHomeItem;
 
 typedef enum {
@@ -57,6 +61,12 @@ typedef struct {
     InfraredMessage message;
 } SamsungIrCommand;
 
+typedef struct {
+    const char* label;
+    const char* command; // NULL sends nothing
+    bool opens_remote;
+} SamsungRemoteHomeEntry;
+
 /*
  * Hardcoded v0 command table copied from remotes/samsung-tv-source.ir.
  *
@@ -73,6 +83,21 @@ static const SamsungIrCommand samsung_ir_commands[] = {
     {"Return", {InfraredProtocolSamsung32, 0x00000007, 0x00000058, false}},
     {"VOL+", {InfraredProtocolSamsung32, 0x00000007, 0x00000007, false}},
     {"VOL-", {InfraredProtocolSamsung32, 0x00000007, 0x0000000B, false}},
+    {"Smarthub", {InfraredProtocolSamsung32, 0x00000007, 0x00000079, false}},
+    {"Menu", {InfraredProtocolSamsung32, 0x00000007, 0x0000001A, false}},
+    {"Source", {InfraredProtocolSamsung32, 0x00000007, 0x00000001, false}},
+};
+
+/*
+ * The TV entries open an on-screen TV menu, then switch to physical remote
+ * mode so the D-pad can navigate it right away.
+ */
+static const SamsungRemoteHomeEntry samsung_home_entries[SamsungRemoteHomeItemCount] = {
+    [SamsungRemoteHomePower] = {"Power", "POWER", false},
+    [SamsungRemoteHomeSimulate] = {"Simulate Remote", NULL, true},
+    [SamsungRemoteHomeTvHome] = {"TV Home", "Smarthub", true},
+    [SamsungRemoteHomeTvSettings] = {"TV Settings", "Menu", true},
+    [SamsungRemoteHomeTvSource] = {"TV Source", "Source", true},
 };
 
 static const InfraredMessage* samsung_remote_find_message(const char* name) {
@@ -141,14 +166,16 @@ static void samsung_remote_set_screen(SamsungRemoteApp* app, SamsungRemoteScreen
 static void samsung_remote_draw_home(Canvas* canvas, SamsungRemoteApp* app) {
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 2, 12, "Samsung Remote");
+    canvas_draw_str(canvas, 2, 10, "Samsung Remote");
 
     canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 8, 32, "Power");
-    canvas_draw_str(canvas, 8, 45, "Simulate Remote");
-
-    const uint8_t cursor_y = app->selected == SamsungRemoteHomePower ? 32 : 45;
-    canvas_draw_str(canvas, 0, cursor_y, ">");
+    for(size_t i = 0; i < SamsungRemoteHomeItemCount; i++) {
+        const int32_t y = 22 + (int32_t)i * 10;
+        canvas_draw_str(canvas, 8, y, samsung_home_entries[i].label);
+        if(i == app->selected) {
+            canvas_draw_str(canvas, 0, y, ">");
+        }
+    }
 }
 
 static void samsung_remote_draw_physical(Canvas* canvas) {
@@ -189,16 +216,19 @@ static void samsung_remote_handle_home_input(SamsungRemoteApp* app, const InputE
         return;
     }
 
-    if(event->key == InputKeyUp || event->key == InputKeyDown) {
-        if(app->selected == SamsungRemoteHomePower) {
-            app->selected = SamsungRemoteHomeSimulate;
-        } else {
-            app->selected = SamsungRemoteHomePower;
-        }
+    if(event->key == InputKeyUp) {
+        app->selected =
+            (app->selected + SamsungRemoteHomeItemCount - 1) % SamsungRemoteHomeItemCount;
+    } else if(event->key == InputKeyDown) {
+        app->selected = (app->selected + 1) % SamsungRemoteHomeItemCount;
     } else if(event->key == InputKeyOk) {
-        if(app->selected == SamsungRemoteHomePower) {
-            samsung_remote_enqueue_send(app, "POWER");
-        } else {
+        const SamsungRemoteHomeEntry* entry = &samsung_home_entries[app->selected];
+
+        if(entry->command) {
+            samsung_remote_enqueue_send(app, entry->command);
+        }
+
+        if(entry->opens_remote) {
             app->back_pressed = false;
             app->back_hold_handled = false;
             samsung_remote_reset_volume_hold(app);

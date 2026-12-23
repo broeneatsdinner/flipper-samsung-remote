@@ -9,6 +9,7 @@ The goal is not to build a universal remote. The goal is to make the Flipper Zer
 - Starts on a `Samsung Remote` home screen.
 - `Power` sends the Samsung TV `POWER` infrared command.
 - `Simulate Remote` enters a physical-button remote mode.
+- `TV Home`, `TV Settings`, and `TV Source` open the TV's own Smart Hub, settings menu, and source list, then enter physical remote mode so the arrows can navigate it.
 - The home screen stays in the normal Flipper orientation. Physical remote mode rotates the app view for holding the Flipper sideways with the IR transmitter pointed at the TV.
 - In physical mode, the D-pad arrows still send the matching TV navigation directions in the orientation shown on screen.
 - In physical mode, Up/Down released before 2000 ms send TV navigation. Holding Up/Down for at least 2000 ms starts volume repeat with `VOL+`/`VOL-` every 200 ms.
@@ -116,7 +117,7 @@ Apps
 ## Test notes
 
 1. Launch `Samsung Physical Remote`.
-2. Confirm Up/Down toggles between `Power` and `Simulate Remote`.
+2. Confirm Up/Down moves through all five home screen entries and wraps at both ends.
 3. Confirm OK on `Power` toggles the Samsung TV power state.
 4. Enter `Simulate Remote` and confirm the physical remote screen is rotated while the home screen remains normal.
 5. Hold the Flipper sideways with the IR transmitter facing the TV.
@@ -128,7 +129,8 @@ Apps
 11. Confirm holding Back for at least 3000 ms returns to the home screen before release and does not send `Return`.
 12. Confirm quick repeated direction taps, such as Right then Right, are both received by the TV as separate commands.
 13. Confirm Back from the home screen exits the app.
+14. Confirm `TV Home`, `TV Settings`, and `TV Source` each open the matching TV screen and enter physical remote mode with working arrows.
 
 ## Status
 
-v1.0.2 has been built with `ufbt`, launched on a physical Flipper Zero, and tested successfully against the target Samsung TV.
+v1.0.2 has been built with `ufbt`, launched on a physical Flipper Zero, and tested successfully against the target Samsung TV. The `TV Home`, `TV Settings`, and `TV Source` entries were added later and have been built but not yet tested on the TV.

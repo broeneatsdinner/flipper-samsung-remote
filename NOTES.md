@@ -25,6 +25,9 @@
 ## IR command mapping
 
 - Home `Power`: `POWER`
+- Home `TV Home`: `Smarthub`, then physical remote mode
+- Home `TV Settings`: `Menu`, then physical remote mode
+- Home `TV Source`: `Source`, then physical remote mode
 - Physical `Up`: `Up`
 - Physical `Down`: `Down`
 - Physical Up held for at least 2000 ms: repeat `VOL+` every 200 ms until release
