@@ -65,6 +65,7 @@ typedef struct {
     const char* label;
     const char* command; // NULL sends nothing
     bool opens_remote;
+    uint8_t indent; // extra pixels before the label
 } SamsungRemoteHomeEntry;
 
 /*
@@ -93,11 +94,11 @@ static const SamsungIrCommand samsung_ir_commands[] = {
  * mode so the D-pad can navigate it right away.
  */
 static const SamsungRemoteHomeEntry samsung_home_entries[SamsungRemoteHomeItemCount] = {
-    [SamsungRemoteHomePower] = {"Power", "POWER", false},
-    [SamsungRemoteHomeSimulate] = {"Simulate Remote", NULL, true},
-    [SamsungRemoteHomeTvHome] = {"TV Home", "Smarthub", true},
-    [SamsungRemoteHomeTvSettings] = {"TV Settings", "Menu", true},
-    [SamsungRemoteHomeTvSource] = {"TV Source", "Source", true},
+    [SamsungRemoteHomePower] = {"Power", "POWER", false, 0},
+    [SamsungRemoteHomeSimulate] = {"Simulate Remote", NULL, true, 0},
+    [SamsungRemoteHomeTvHome] = {"TV Home", "Smarthub", true, 6},
+    [SamsungRemoteHomeTvSettings] = {"TV Settings", "Menu", true, 6},
+    [SamsungRemoteHomeTvSource] = {"TV Source", "Source", true, 6},
 };
 
 static const InfraredMessage* samsung_remote_find_message(const char* name) {
@@ -171,7 +172,8 @@ static void samsung_remote_draw_home(Canvas* canvas, SamsungRemoteApp* app) {
     canvas_set_font(canvas, FontSecondary);
     for(size_t i = 0; i < SamsungRemoteHomeItemCount; i++) {
         const int32_t y = 22 + (int32_t)i * 10;
-        canvas_draw_str(canvas, 8, y, samsung_home_entries[i].label);
+        canvas_draw_str(
+            canvas, 8 + samsung_home_entries[i].indent, y, samsung_home_entries[i].label);
         if(i == app->selected) {
             canvas_draw_str(canvas, 0, y, ">");
         }
